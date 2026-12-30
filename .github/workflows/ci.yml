@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master] # the default branch here is master; with only main, pushes to it were never built
   pull_request:
 
 jobs:

@@ -1,0 +1,27 @@
+name: uptime
+
+# Pings the production health endpoint. A failed run emails the repository owner, which is the
+# alert: on Railway's Hobby plan there is no built-in HTTP uptime monitor. /health also checks
+# MongoDB, so this catches a database outage as well as a stopped container.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check https://api.reyfamilyloft.com/health
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://api.reyfamilyloft.com/health || true)
+            echo "attempt $attempt: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::API health check failed (last status: $code)"
+          exit 1
